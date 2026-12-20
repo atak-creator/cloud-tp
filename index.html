@@ -1,182 +1,68 @@
 
 
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scorsese Studio — Film de Gangsters IA</title>
 <style>
-  :root{
-    --bg:#08080d; --panel:#111118; --panel2:#161622; --line:#242438;
-    --txt:#ececf4; --dim:#8a8aa8; --acc:#e6b34d; --acc2:#ffd47a;
-    --ok:#3ddc84; --err:#ff5a5a; --warn:#ffb020; --blue:#7ab7ff;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html,body{height:100%}
-  body{
-    background:radial-gradient(1200px 600px at 20% -10%, #1a1a2e 0%, var(--bg) 60%);
-    color:var(--txt);
-    font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
-    font-size:14px; line-height:1.5;
-  }
-  /* ---------- HEADER ---------- */
-  header{
-    position:sticky; top:0; z-index:50;
-    background:rgba(8,8,13,.85); backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);
-    padding:14px 28px;
-    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
-  }
-  .logo{display:flex; align-items:center; gap:10px}
-  .logo-mark{
-    width:36px; height:36px; border-radius:10px;
-    background:linear-gradient(135deg,var(--acc),#b88a2e);
-    display:grid; place-items:center; font-weight:900; color:#111; font-size:18px;
-    box-shadow:0 4px 16px rgba(230,179,77,.3);
-  }
-  .logo h1{font-size:16px; letter-spacing:.3px}
-  .logo h1 span{color:var(--acc)}
-  .logo small{display:block; font-size:10px; color:var(--dim); font-weight:400; margin-top:2px}
-  .badges{margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-  .badge{
-    font-size:11px; padding:5px 10px; border-radius:99px;
-    background:var(--panel2); border:1px solid var(--line); color:var(--dim);
-    font-family:ui-monospace,Menlo,monospace;
-  }
-  .badge.ok{background:#0d2a1c; border-color:#1e5a3a; color:var(--ok)}
-  .badge.err{background:#2a0d0d; border-color:#5a1e1e; color:var(--err)}
-  .badge.warn{background:#2a220d; border-color:#5a4a1e; color:var(--warn)}
-  .dot{width:9px; height:9px; border-radius:50%; background:var(--err); display:inline-block; margin-right:5px}
-  .dot.on{background:var(--ok); box-shadow:0 0 10px var(--ok)}
-
-  /* ---------- LAYOUT ---------- */
-  .wrap{max-width:1500px; margin:0 auto; padding:24px 28px; display:grid; grid-template-columns:420px 1fr; gap:24px}
-  @media(max-width:1050px){ .wrap{grid-template-columns:1fr} }
-
-  /* ---------- CARTES ---------- */
-  .card{
-    background:var(--panel); border:1px solid var(--line); border-radius:14px;
-    padding:18px; margin-bottom:16px;
-  }
-  .card h2{
-    font-size:12px; text-transform:uppercase; letter-spacing:1px;
-    color:var(--acc); margin-bottom:12px; display:flex; align-items:center; gap:8px;
-  }
-  .card h2::before{content:''; width:3px; height:14px; background:var(--acc); border-radius:2px}
-
-  label{display:block; margin:12px 0 5px; color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.6px; font-weight:600}
-  textarea,input,select{
-    width:100%; background:#0b0b14; border:1px solid var(--line); color:var(--txt);
-    border-radius:8px; padding:10px 12px; font-family:inherit; font-size:13px;
-    transition:border-color .15s, box-shadow .15s;
-  }
-  textarea:focus,input:focus,select:focus{outline:none; border-color:var(--acc); box-shadow:0 0 0 3px rgba(230,179,77,.15)}
-  textarea{min-height:70px; resize:vertical}
-
-  /* ---------- BOUTONS ---------- */
-  .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
-  button{
-    background:linear-gradient(180deg,var(--acc2),var(--acc)); color:#111; border:0;
-    border-radius:8px; padding:11px 16px; font-weight:700; cursor:pointer;
-    font-family:inherit; font-size:13px; transition:transform .1s, box-shadow .15s;
-    box-shadow:0 4px 14px rgba(230,179,77,.25);
-  }
-  button:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 6px 20px rgba(230,179,77,.35)}
-  button:active:not(:disabled){transform:translateY(0)}
-  button:disabled{opacity:.4; cursor:not-allowed; box-shadow:none}
-  button.ghost{background:transparent; border:1px solid var(--line); color:var(--txt); box-shadow:none}
-  button.ghost:hover:not(:disabled){border-color:var(--acc); color:var(--acc)}
-  button.danger{background:#3a1414; color:var(--err); border:1px solid #5a1e1e; box-shadow:none}
-
-  /* ---------- PHASES ---------- */
-  .phases{display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 10px}
-  .chip{
-    font-size:10px; padding:4px 10px; border-radius:99px; border:1px solid var(--line);
-    color:var(--dim); font-weight:600; letter-spacing:.3px; transition:all .2s;
-  }
-  .chip.act{border-color:var(--acc); color:var(--acc); background:rgba(230,179,77,.1)}
-  .chip.done{border-color:var(--ok); color:var(--ok); background:rgba(61,220,132,.08)}
-  .bar{height:6px; background:#1a1a26; border-radius:99px; overflow:hidden; margin-top:6px}
-  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--acc),var(--acc2)); width:0%; transition:width .4s ease}
-  .hint{color:var(--dim); font-size:11px; margin-top:6px}
-  .hint.err{color:var(--err)}
-  .hint.ok{color:var(--ok)}
-
-  /* ---------- ONGLETS ---------- */
-  .tabs{display:flex; gap:4px; margin-bottom:10px}
-  .tab{
-    padding:8px 14px; border:1px solid var(--line); border-radius:8px 8px 0 0;
-    cursor:pointer; font-size:12px; color:var(--dim); font-weight:600;
-    background:transparent; transition:all .15s;
-  }
-  .tab.act{color:var(--acc); border-color:var(--acc); background:rgba(230,179,77,.06)}
-  .tab:hover:not(.act){color:var(--txt)}
-
-  .log{
-    background:#06060b; border:1px solid var(--line); border-radius:10px;
-    padding:12px; height:260px; overflow-y:auto; font-size:12px; line-height:1.6;
-    font-family:ui-monospace,Menlo,Consolas,monospace;
-  }
-  .log div{margin:2px 0}
-  .log .err{color:var(--err)}
-  .log .ok{color:var(--ok)}
-  .log .warn{color:var(--warn)}
-
-  /* ---------- SCÈNES ---------- */
-  .scene{
-    border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px;
-    background:var(--panel2);
-  }
-  .scene h4{font-size:13px; color:var(--acc); margin-bottom:8px; font-weight:700}
-  .scene p{margin:4px 0; color:var(--dim); font-size:12px}
-  .scene p b{color:var(--txt); font-weight:600}
-  .scene .url{color:var(--blue); font-size:10px; word-break:break-all; font-family:ui-monospace,monospace; margin-top:6px}
-  .empty{color:var(--dim); font-style:italic; padding:20px; text-align:center; font-size:12px}
-
-  /* ---------- PLAYER ---------- */
-  .player-wrap{position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#000}
-  canvas{width:100%; display:block; background:#000}
-  .player-bar{
-    display:flex; align-items:center; gap:12px; padding:12px 14px;
-    background:var(--panel); border-top:1px solid var(--line);
-  }
-  .speaker-tag{
-    color:var(--acc); font-size:12px; font-weight:700; font-family:ui-monospace,monospace;
-    background:rgba(230,179,77,.1); padding:4px 10px; border-radius:6px;
-  }
-  .subs{
-    padding:14px 18px; background:var(--panel); min-height:56px;
-    font-size:15px; color:var(--txt); border-top:1px solid var(--line);
-    font-style:italic;
-  }
-
-  /* ---------- FOOTER ---------- */
-  footer{
-    border-top:1px solid var(--line); padding:22px 28px; margin-top:24px;
-    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
-    color:var(--dim); font-size:11px;
-  }
-  footer a{color:var(--acc); text-decoration:none}
-  footer a:hover{text-decoration:underline}
-
-  /* ---------- SCROLLBAR ---------- */
-  ::-webkit-scrollbar{width:8px; height:8px}
-  ::-webkit-scrollbar-track{background:#0a0a12}
-  ::-webkit-scrollbar-thumb{background:#2a2a40; border-radius:4px}
-  ::-webkit-scrollbar-thumb:hover{background:#3a3a55}
+  :root{--bg:#08080d;--panel:#111118;--panel2:#161622;--line:#242438;--txt:#ececf4;--dim:#8a8aa8;--acc:#e6b34d;--acc2:#ffd47a;--ok:#3ddc84;--err:#ff5a5a;--warn:#ffb020;--blue:#7ab7ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%,#1a1a2e 0%,var(--bg) 60%);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5}
+  header{position:sticky;top:0;z-index:50;background:rgba(8,8,13,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#b88a2e);display:grid;place-items:center;font-weight:900;color:#111;font-size:18px;box-shadow:0 4px 16px rgba(230,179,77,.3)}
+  .logo h1{font-size:15px}.logo h1 span{color:var(--acc)}
+  .logo small{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+  .badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11px;padding:5px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-family:ui-monospace,monospace}
+  .badge.ok{background:#0d2a1c;border-color:#1e5a3a;color:var(--ok)}
+  .badge.err{background:#2a0d0d;border-color:#5a1e1e;color:var(--err)}
+  .badge.warn{background:#2a220d;border-color:#5a4a1e;color:var(--warn)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--err);display:inline-block;margin-right:5px}
+  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px;display:grid;grid-template-columns:400px 1fr;gap:20px}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--acc);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:'';width:3px;height:14px;background:var(--acc);border-radius:2px}
+  label{display:block;margin:10px 0 4px;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  textarea,input,select{width:100%;background:#0b0b14;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px;font-family:inherit;font-size:13px}
+  textarea{min-height:60px;resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  button{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#111;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:12px;box-shadow:0 4px 14px rgba(230,179,77,.25)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);box-shadow:none}
+  button.danger{background:#3a1414;color:var(--err);border:1px solid #5a1e1e;box-shadow:none}
+  .phases{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+  .chip{font-size:10px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--dim);font-weight:600}
+  .chip.act{border-color:var(--acc);color:var(--acc);background:rgba(230,179,77,.1)}
+  .chip.done{border-color:var(--ok);color:var(--ok);background:rgba(61,220,132,.08)}
+  .bar{height:6px;background:#1a1a26;border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0%;transition:width .4s}
+  .hint{color:var(--dim);font-size:11px;margin-top:6px}
+  .hint.err{color:var(--err)}.hint.ok{color:var(--ok)}
+  .tabs{display:flex;gap:4px;margin-bottom:8px}
+  .tab{padding:7px 12px;border:1px solid var(--line);border-radius:8px 8px 0 0;cursor:pointer;font-size:12px;color:var(--dim);font-weight:600;background:transparent}
+  .tab.act{color:var(--acc);border-color:var(--acc);background:rgba(230,179,77,.06)}
+  .log{background:#06060b;border:1px solid var(--line);border-radius:10px;padding:10px;height:240px;overflow-y:auto;font-size:12px;line-height:1.5;font-family:ui-monospace,monospace}
+  .log .err{color:var(--err)}.log .ok{color:var(--ok)}.log .warn{color:var(--warn)}
+  .scene{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+  .scene h4{font-size:13px;color:var(--acc);margin-bottom:6px}
+  .scene p{margin:3px 0;color:var(--dim);font-size:12px}
+  .player-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+  canvas{width:100%;display:block;background:#000}
+  .player-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+  .speaker-tag{color:var(--acc);font-size:12px;font-weight:700;font-family:ui-monospace,monospace;background:rgba(230,179,77,.1);padding:4px 10px;border-radius:6px}
+  .subs{padding:12px 16px;background:var(--panel);min-height:50px;font-size:14px;border-top:1px solid var(--line);font-style:italic}
 </style>
 </head>
 <body>
-
-<!-- ============ HEADER ============ -->
 <header>
   <div class="logo">
     <div class="logo-mark">S</div>
-    <div>
-      <h1>Scorsese <span>Studio</span></h1>
-      <small>Film de Gangsters IA · #501 · Agnes Video 2.0</small>
-    </div>
+    <div><h1>Scorsese <span>Studio</span></h1><small>Film de Gangsters IA · #501 · Auto-Fallback Modèles</small></div>
   </div>
   <div class="badges">
     <span class="badge" id="netBadge">🌐 réseau: —</span>
@@ -184,29 +70,20 @@
   </div>
 </header>
 
-<!-- ============ MAIN ============ -->
 <div class="wrap">
-
-  <!-- ============ COLONNE GAUCHE : CONFIG ============ -->
   <aside>
-
     <div class="card">
       <h2>1 · Connexion API</h2>
       <label>Domaine API</label>
       <select id="domain">
         <option value="https://apihub.agnes-ai.com" selected>International (.com)</option>
         <option value="https://apihub.agnes-ai.cn">Chine (.cn)</option>
-        <option value="custom">Personnalisé…</option>
       </select>
-      <input id="customDomain" placeholder="https://..." style="display:none; margin-top:6px">
-
       <label>Clés API (une par ligne)</label>
-      <textarea id="apiKeys" placeholder="sk-...&#10;sk-..."></textarea>
-      <div class="hint">1 clé = 1 worker parallèle. Les clés tournent automatiquement.</div>
-
+      <textarea id="apiKeys" placeholder="sk-..."></textarea>
       <div class="row">
-        <button class="ghost" id="checkNet">🌐 Tester le réseau</button>
-        <button class="ghost" id="testKey">🔑 Tester la clé</button>
+        <button class="ghost" id="checkNet">🌐 Réseau</button>
+        <button class="ghost" id="testKey">🔑 Clé</button>
       </div>
       <div class="hint" id="keyResult"></div>
     </div>
@@ -215,57 +92,39 @@
       <h2>2 · Sujet du film</h2>
       <label>Sujet</label>
       <textarea id="topic">Un détective à Marseille en 1950</textarea>
-
-      <label>Style de référence (optionnel)</label>
-      <textarea id="styleRef" placeholder="Ex: noir et blanc, contraste fort, grain argentique, ombres portées, gouttières humides..."></textarea>
-
-      <label>Photo de référence (analysée par vision)</label>
+      <label>Style de référence</label>
+      <textarea id="styleRef" placeholder="noir et blanc, contraste fort, grain argentique..."></textarea>
+      <label>Photo de référence (optionnel)</label>
       <input type="file" id="refImg" accept="image/*">
-
       <label>Nombre de scènes</label>
-      <select id="nScenes">
-        <option value="6" selected>6 scènes (60s)</option>
-        <option value="8">8 scènes (80s)</option>
-        <option value="10">10 scènes (100s)</option>
-      </select>
-
+      <select id="nScenes"><option value="6" selected>6 scènes</option><option value="8">8 scènes</option><option value="4">4 scènes</option></select>
       <label>Format</label>
-      <select id="format">
-        <option value="16:9" selected>16:9 (YouTube / JT)</option>
-        <option value="9:16">9:16 (TikTok / Reels)</option>
-      </select>
-
-      <label>Modèle vidéo</label>
-      <select id="videoModel">
-        <option value="agnes-video-v2.0" selected>agnes-video-v2.0</option>
-      </select>
+      <select id="format"><option value="16:9" selected>16:9</option><option value="9:16">9:16</option></select>
+      <label>Modèle vidéo (libre — fallback auto activé)</label>
+      <input id="videoModel" value="agnes-video-v2.0" placeholder="agnes-video-v2.0 ou agnes-video-2.5-flash">
+      <div class="hint">Le code essaie automatiquement : agnes-video-v2.0 → agnes-video-2.5-flash → agnes-video-v2.0-flash</div>
     </div>
 
     <div class="card">
       <h2>3 · Génération</h2>
       <div class="row">
-        <button id="go">▶ Générer le film</button>
+        <button id="go">▶ Générer</button>
         <button class="danger" id="stop">■ Stop</button>
-        <button class="ghost" id="save">💾 Export JSON</button>
+        <button class="ghost" id="save">💾 JSON</button>
       </div>
-
       <div class="phases" id="phaseBar">
-        <span class="chip" data-p="0">1. Analyse style</span>
+        <span class="chip" data-p="0">1. Style</span>
         <span class="chip" data-p="1">2. Scénario</span>
         <span class="chip" data-p="2">3. Images</span>
         <span class="chip" data-p="3">4. Vidéos</span>
         <span class="chip" data-p="4">5. Montage</span>
       </div>
-
       <div class="bar"><i id="prog"></i></div>
       <div class="hint" id="status">Prêt.</div>
     </div>
-
   </aside>
 
-  <!-- ============ COLONNE DROITE : CONSOLE + PLAYER ============ -->
   <main>
-
     <div class="card">
       <h2>Console</h2>
       <div class="tabs">
@@ -279,7 +138,7 @@
     </div>
 
     <div class="card">
-      <h2>Player — Montage automatique</h2>
+      <h2>Player</h2>
       <div class="player-wrap">
         <canvas id="cv" width="960" height="540"></canvas>
         <div class="player-bar">
@@ -287,410 +146,229 @@
           <button class="ghost" id="pause">⏸ Pause</button>
           <span class="speaker-tag" id="speaker">VOIX OFF</span>
         </div>
-        <div class="subs" id="subs">Le film apparaîtra ici une fois généré.</div>
+        <div class="subs" id="subs">Le film apparaîtra ici.</div>
       </div>
     </div>
-
   </main>
 </div>
 
-<!-- ============ FOOTER ============ -->
-<footer>
-  <div>Scorsese Studio · Basé sur les protocoles Agnes AI (pool multi-clés, parser 5-stratégies, timings validés)</div>
-  <div>API: <a href="https://agnes-ai.com" target="_blank">agnes-ai.com</a></div>
-</footer>
-
 <script>
-/* ============================================================
-   PROTOCOLES AGNES
-   ============================================================ */
-let API_BASE = 'https://apihub.agnes-ai.com/v1';
-let POLL_BASE = 'https://apihub.agnes-ai.com/agnesapi';
-const MODELS = {text:'agnes-2.5-flash', image:'agnes-image-2.1-flash', video:'agnes-video-v2.0', vision:'agnes-2.5-flash'};
-const TIMING = {
-  CREATE_MIN:62000, POLL_INTERVAL:8, FIRST_POLL_DELAY:80,
-  IMAGE_PARALLEL:3, IMAGE_INTERVAL:3400,
-  POLL_SEQ:[8,8,12,12,20,20,25],
-  BACKOFF_429:[10,20,35,50,75,100,150],
-  BACKOFF_503:[5,10,15,20,30,45],
-  FETCH_TIMEOUT:25000
-};
+let API_BASE='https://apihub.agnes-ai.com/v1', POLL_BASE='https://apihub.agnes-ai.com/agnesapi';
+const MODELS={text:'agnes-2.5-flash',image:'agnes-image-2.1-flash',vision:'agnes-2.5-flash'};
+const VIDEO_FALLBACK=['agnes-video-v2.0','agnes-video-2.5-flash','agnes-video-v2.0-flash','agnes-video-2.0','agnes-video-2.5'];
+const TIMING={CREATE_MIN:62000,FIRST_POLL_DELAY:80,IMAGE_PARALLEL:3,IMAGE_INTERVAL:3400,POLL_SEQ:[8,8,12,12,20,20,25],BACKOFF_429:[10,20,35],BACKOFF_503:[5,10,15],FETCH_TIMEOUT:25000};
+let KEYS=[],KEY_STATE={},stopFlag=false,lastCreate=0,scenes=[],playerTimer=null,playerIdx=0;
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function log(m,c=''){const d=document.createElement('div');d.className=c;d.textContent=`[${new Date().toLocaleTimeString()}] ${m}`;$('log').appendChild(d);$('log').scrollTop=1e9;}
+function tech(m){const d=document.createElement('div');d.textContent=`[${new Date().toLocaleTimeString()}] ${m}`;$('tech').appendChild(d);$('tech').scrollTop=1e9;}
+function setStatus(s){$('status').textContent=s;}
+function setPhase(n){document.querySelectorAll('#phaseBar .chip').forEach(c=>{const p=+c.dataset.p;c.classList.toggle('act',p===n);c.classList.toggle('done',p<n);});}
+function setProg(p){$('prog').style.width=p+'%';}
+function updateBases(){const d=$('domain').value;API_BASE=d+'/v1';POLL_BASE=d+'/agnesapi';}
 
-let KEYS = [], KEY_STATE = {}, stopFlag = false, lastCreate = 0;
-let scenes = [], playerTimer = null, playerIdx = 0;
-
-const $ = id => document.getElementById(id);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function log(msg, cls=''){ const d=document.createElement('div'); d.className=cls; d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`; $('log').appendChild(d); $('log').scrollTop=1e9; }
-function tech(msg){ const d=document.createElement('div'); d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`; $('tech').appendChild(d); $('tech').scrollTop=1e9; }
-function setStatus(s){ $('status').textContent=s; }
-function setPhase(n){ document.querySelectorAll('#phaseBar .chip').forEach(c=>{ const p=+c.dataset.p; c.classList.toggle('act',p===n); c.classList.toggle('done',p<n); }); }
-function setProg(p){ $('prog').style.width=p+'%'; }
-
-function updateBases(){
-  const d = $('domain').value;
-  let base = (d==='custom') ? $('customDomain').value.trim().replace(/\/$/,'') : d;
-  if(!base) base = 'https://apihub.agnes-ai.com';
-  API_BASE = base + '/v1';
-  POLL_BASE = base + '/agnesapi';
-  tech(`API_BASE=${API_BASE} · POLL_BASE=${POLL_BASE}`);
+async function fetchWithTimeout(url,opts={},timeout=TIMING.FETCH_TIMEOUT){
+  const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),timeout);
+  try{return await fetch(url,{...opts,signal:ctrl.signal});}
+  catch(e){clearTimeout(t);if(e.name==='AbortError')throw new Error(`Timeout ${timeout/1000}s`);throw e;}
+  finally{clearTimeout(t);}
 }
 
-/* ---------- fetch avec timeout ---------- */
-async function fetchWithTimeout(url, opts={}, timeout=TIMING.FETCH_TIMEOUT){
-  const ctrl = new AbortController();
-  const t = setTimeout(()=>ctrl.abort(), timeout);
-  try{
-    return await fetch(url, {...opts, signal: ctrl.signal});
-  }catch(e){
-    clearTimeout(t);
-    if(e.name==='AbortError') throw new Error(`Timeout ${timeout/1000}s sur ${url}`);
-    const msg = String(e.message||e);
-    if(/Load failed|Failed to fetch|NetworkError/i.test(msg)){
-      throw new Error(`RÉSEAU: impossible de joindre ${new URL(url).host}. Causes: VPN/proxy actif, domaine .com bloqué, ou CORS. Essaie .cn.`);
-    }
-    throw e;
-  }finally{ clearTimeout(t); }
-}
-
-/* ---------- parser JSON 5 stratégies ---------- */
 function repairJson(raw){
-  let s = raw.trim();
-  s = s.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```$/,'').trim();
-  try{ return JSON.parse(s); }catch(e){}
-  try{ return JSON.parse(s.replace(/\\n/g,'\n').replace(/\\"/g,'"')); }catch(e){}
-  const last = s.lastIndexOf('}');
-  if(last>0){ try{ return JSON.parse(s.slice(0,last+1)); }catch(e){} }
-  let bal=0, inStr=false, esc=false, end=-1;
-  for(let i=0;i<s.length;i++){
-    const c=s[i];
-    if(inStr){ if(esc) esc=false; else if(c==='\\') esc=true; else if(c==='"') inStr=false; }
-    else { if(c==='"') inStr=true; else if(c==='{') bal++; else if(c==='}'){ bal--; if(bal===0){ end=i; break; } } }
-  }
-  if(end>0){ try{ return JSON.parse(s.slice(0,end+1)); }catch(e){} }
-  const m = s.match(/\{[\s\S]*\}/);
-  if(m){ try{ return JSON.parse(m[0]); }catch(e){} }
-  throw new Error('JSON illisible: '+s.slice(0,120));
+  let s=raw.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```$/,'').trim();
+  try{return JSON.parse(s);}catch(e){}
+  try{return JSON.parse(s.replace(/\\n/g,'\n').replace(/\\"/g,'"'));}catch(e){}
+  const last=s.lastIndexOf('}'); if(last>0){try{return JSON.parse(s.slice(0,last+1));}catch(e){}}
+  let bal=0,inStr=false,esc=false,end=-1;
+  for(let i=0;i<s.length;i++){const c=s[i];if(inStr){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inStr=false;}else{if(c==='"')inStr=true;else if(c==='{')bal++;else if(c==='}'){bal--;if(bal===0){end=i;break;}}}}
+  if(end>0){try{return JSON.parse(s.slice(0,end+1));}catch(e){}}
+  const m=s.match(/\{[\s\S]*\}/); if(m){try{return JSON.parse(m[0]);}catch(e){}}
+  throw new Error('JSON illisible');
 }
 
-/* ---------- pool multi-clés ---------- */
 function initKeys(){
   updateBases();
-  KEYS = $('apiKeys').value.split(/\n+/).map(k=>k.trim()).filter(Boolean);
-  if(!KEYS.length){ log('Aucune clé API.', 'err'); return false; }
-  KEY_STATE = {};
-  KEYS.forEach(k=>KEY_STATE[k]={active:true,busy:false,cooldown:0,dead:false,lastUse:0});
-  $('apiDot').classList.add('on');
-  $('keyBadge').className = 'badge ok';
-  $('keyBadge').innerHTML = `<span class="dot on"></span>clé: ${KEYS.length} active(s)`;
-  log(`Pool initialisé: ${KEYS.length} clé(s).`, 'ok');
-  return true;
+  KEYS=$('apiKeys').value.split(/\n+/).map(k=>k.trim()).filter(Boolean);
+  if(!KEYS.length){log('Aucune clé API.','err');return false;}
+  KEY_STATE={};KEYS.forEach(k=>KEY_STATE[k]={active:true,busy:false,cooldown:0,dead:false,lastUse:0});
+  $('apiDot').classList.add('on');$('keyBadge').className='badge ok';$('keyBadge').innerHTML=`<span class="dot on"></span>clé: ${KEYS.length} active(s)`;
+  log(`Pool: ${KEYS.length} clé(s).`,'ok');return true;
 }
-function acquireKey(){
-  const now = Date.now();
-  const free = KEYS.filter(k=>{ const s=KEY_STATE[k]; return s.active && !s.busy && !s.dead && now>s.cooldown; });
-  if(!free.length) return null;
-  free.sort((a,b)=>KEY_STATE[a].lastUse - KEY_STATE[b].lastUse);
-  const k = free[0]; KEY_STATE[k].busy = true; KEY_STATE[k].lastUse = now; return k;
-}
-function releaseKey(k, penalty=0){ if(!KEY_STATE[k]) return; KEY_STATE[k].busy=false; if(penalty>0) KEY_STATE[k].cooldown = Date.now()+penalty; }
+function acquireKey(){const now=Date.now();const free=KEYS.filter(k=>{const s=KEY_STATE[k];return s.active&&!s.busy&&!s.dead&&now>s.cooldown;});if(!free.length)return null;free.sort((a,b)=>KEY_STATE[a].lastUse-KEY_STATE[b].lastUse);const k=free[0];KEY_STATE[k].busy=true;KEY_STATE[k].lastUse=now;return k;}
+function releaseKey(k,pen=0){if(!KEY_STATE[k])return;KEY_STATE[k].busy=false;if(pen>0)KEY_STATE[k].cooldown=Date.now()+pen;}
+
 async function withKey(fn){
   let tries=0;
-  while(tries<30 && !stopFlag){
-    const k = acquireKey();
-    if(!k){ await sleep(1200); tries++; continue; }
-    try{ const r = await fn(k); releaseKey(k); return r; }
+  while(tries<15 && !stopFlag){
+    const k=acquireKey();
+    if(!k){await sleep(1200);tries++;continue;}
+    try{const r=await fn(k);releaseKey(k);return r;}
     catch(e){
-      const msg = String(e.message||e);
-      if(/429|rate/i.test(msg)){ log(`429 sur …${k.slice(-6)} → cooldown`, 'warn'); releaseKey(k, TIMING.BACKOFF_429[Math.min(tries,6)]*1000); }
-      else if(/503|overload/i.test(msg)){ log(`503 sur …${k.slice(-6)} → backoff`, 'warn'); releaseKey(k, TIMING.BACKOFF_503[Math.min(tries,5)]*1000); }
-      else if(/401|403|invalid|令牌|token/i.test(msg)){ log(`Auth refusée sur …${k.slice(-6)} → clé dead`, 'err'); KEY_STATE[k].dead=true; }
-      else { log(`Erreur clé …${k.slice(-6)}: ${msg}`, 'err'); releaseKey(k, 15000); }
+      const msg=String(e.message||e);
+      if(/429|rate/i.test(msg)){log(`429 → cooldown`,'warn');releaseKey(k,TIMING.BACKOFF_429[Math.min(tries,2)]*1000);}
+      else if(/503|overload/i.test(msg)){log(`503 → backoff`,'warn');releaseKey(k,TIMING.BACKOFF_503[Math.min(tries,2)]*1000);}
+      else if(/500|get_channel_failed|temporarily unavailable/i.test(msg)){log(`500 modèle → retry court`,'warn');releaseKey(k,2000);}
+      else if(/401|403|invalid|token/i.test(msg)){log(`Auth refusée → clé dead`,'err');KEY_STATE[k].dead=true;}
+      else{log(`Erreur: ${msg}`,'err');releaseKey(k,5000);}
       tries++;
     }
   }
   throw new Error('Aucune clé disponible');
 }
 
-/* ---------- appels API ---------- */
-async function callText(prompt, system=''){
-  return withKey(async (k)=>{
+async function callText(prompt,system=''){
+  return withKey(async k=>{
     tech(`TEXT → ${MODELS.text}`);
-    const res = await fetchWithTimeout(`${API_BASE}/chat/completions`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},
-      body:JSON.stringify({model:MODELS.text, messages:[...(system?[{role:'system',content:system}]:[]),{role:'user',content:prompt}], temperature:0.8})
-    });
-    if(!res.ok){ const t=await res.text(); throw new Error(`${res.status} ${t.slice(0,160)}`); }
-    const j = await res.json();
-    return j.choices?.[0]?.message?.content || '';
+    const res=await fetchWithTimeout(`${API_BASE}/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:MODELS.text,messages:[...(system?[{role:'system',content:system}]:[]),{role:'user',content:prompt}],temperature:0.8})});
+    if(!res.ok)throw new Error(`${res.status} ${(await res.text()).slice(0,160)}`);
+    const j=await res.json();return j.choices?.[0]?.message?.content||'';
   });
 }
 async function callVision(dataUrl){
-  return withKey(async (k)=>{
+  return withKey(async k=>{
     tech(`VISION → ${MODELS.vision}`);
-    const res = await fetchWithTimeout(`${API_BASE}/chat/completions`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},
-      body:JSON.stringify({model:MODELS.vision, messages:[{role:'user',content:[{type:'text',text:'Analyse cette image. JSON strict: {"medium":"","palette":["#hex"],"light":"","texture":"","mood":"","style_summary":""}'},{type:'image_url',image_url:{url:dataUrl}}]}], temperature:0.4})
-    });
-    if(!res.ok){ const t=await res.text(); throw new Error(`${res.status} ${t.slice(0,160)}`); }
-    const j = await res.json();
-    const raw = j.choices?.[0]?.message?.content || '{}';
-    try{ return repairJson(raw); }catch(e){ return {style_summary:raw.slice(0,300)}; }
+    const res=await fetchWithTimeout(`${API_BASE}/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:MODELS.vision,messages:[{role:'user',content:[{type:'text',text:'JSON: {"style_summary":""}'},{type:'image_url',image_url:{url:dataUrl}}]}],temperature:0.4})});
+    if(!res.ok)throw new Error(`${res.status}`);
+    const j=await res.json();const raw=j.choices?.[0]?.message?.content||'{}';
+    try{return repairJson(raw);}catch(e){return{style_summary:raw.slice(0,200)};}
   });
 }
 async function callImage(prompt){
-  return withKey(async (k)=>{
+  return withKey(async k=>{
     tech(`IMAGE → ${MODELS.image}`);
-    const res = await fetchWithTimeout(`${API_BASE}/images/generations`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},
-      body:JSON.stringify({model:MODELS.image,prompt,n:1,size:'1280x720'})
-    });
-    if(!res.ok){ const t=await res.text(); throw new Error(`${res.status} ${t.slice(0,160)}`); }
-    const j = await res.json();
-    return j.data?.[0]?.url || j.url;
+    const res=await fetchWithTimeout(`${API_BASE}/images/generations`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:MODELS.image,prompt,n:1,size:'1280x720'})});
+    if(!res.ok)throw new Error(`${res.status} ${(await res.text()).slice(0,160)}`);
+    const j=await res.json();return j.data?.[0]?.url||j.url;
   });
 }
-async function callVideo({image,prompt,last_frame,num_frames=241,frame_rate=24}){
-  const now = Date.now();
-  const wait = Math.max(0, TIMING.CREATE_MIN - (now-lastCreate));
-  if(wait>0){ tech(`Attente création ${Math.round(wait/1000)}s`); await sleep(wait); }
-  return withKey(async (k)=>{
-    lastCreate = Date.now();
-    tech(`VIDEO create → ${MODELS.video}`);
-    const body = {model:MODELS.video,prompt,num_frames,frame_rate};
-    if(image) body.image = image;
-    if(last_frame) body.last_frame = last_frame;
-    const res = await fetchWithTimeout(`${API_BASE}/videos`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},
-      body:JSON.stringify(body)
-    });
-    if(!res.ok){ const t=await res.text(); throw new Error(`${res.status} ${t.slice(0,160)}`); }
-    const j = await res.json();
-    return j.video_id || j.id || j.task_id;
-  });
+
+// ESSAI MULTI-MODÈLES VIDÉO
+async function callVideoWithFallback({image,prompt,num_frames=241,frame_rate=24}){
+  const custom=$('videoModel').value.trim();
+  const list=[...(custom?[custom]:[]),...VIDEO_FALLBACK].filter((v,i,a)=>a.indexOf(v)===i);
+  for(const model of list){
+    if(stopFlag)throw new Error('Stop');
+    const now=Date.now();const wait=Math.max(0,TIMING.CREATE_MIN-(now-lastCreate));
+    if(wait>0){tech(`Attente ${Math.round(wait/1000)}s`);await sleep(wait);}
+    try{
+      const vid=await withKey(async k=>{
+        lastCreate=Date.now();
+        tech(`VIDEO create [${model}]`);
+        const body={model,prompt,num_frames,frame_rate};
+        if(image)body.image=image;
+        const res=await fetchWithTimeout(`${API_BASE}/videos`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify(body)});
+        if(!res.ok){const txt=await res.text();throw new Error(`${res.status} ${txt.slice(0,160)}`);}
+        const j=await res.json();return j.video_id||j.id||j.task_id;
+      });
+      log(`✅ Modèle vidéo accepté: ${model}`,'ok');
+      return await pollVideo(vid,model);
+    }catch(e){
+      log(`❌ ${model} échoué: ${String(e.message).slice(0,90)}`,'warn');
+    }
+  }
+  throw new Error('Aucun modèle vidéo disponible');
 }
-async function pollVideo(videoId){
+
+async function pollVideo(videoId,model){
   await sleep(TIMING.FIRST_POLL_DELAY*1000);
   let i=0;
   while(!stopFlag){
-    const k = acquireKey() || KEYS[0];
+    const k=acquireKey()||KEYS[0];
     try{
-      const res = await fetchWithTimeout(`${POLL_BASE}?video_id=${encodeURIComponent(videoId)}&model_name=${MODELS.video}`,{headers:{'Authorization':`Bearer ${k}`}});
-      if(!res.ok) throw new Error(`${res.status}`);
-      const j = await res.json();
-      if(j.status==='succeeded'||j.video_url){ releaseKey(k); return j.video_url || j.url; }
-      if(j.status==='failed'){ releaseKey(k); throw new Error('Video failed: '+(j.error||'')); }
-    }catch(e){ tech(`poll err: ${e.message}`); }
+      const res=await fetchWithTimeout(`${POLL_BASE}?video_id=${encodeURIComponent(videoId)}&model_name=${model}`,{headers:{'Authorization':`Bearer ${k}`}});
+      if(!res.ok)throw new Error(`${res.status}`);
+      const j=await res.json();
+      if(j.status==='succeeded'||j.video_url){releaseKey(k);return j.video_url||j.url;}
+      if(j.status==='failed'){releaseKey(k);throw new Error('Video failed');}
+    }catch(e){tech(`poll err: ${e.message}`);}
     releaseKey(k);
-    const wait = TIMING.POLL_SEQ[Math.min(i,TIMING.POLL_SEQ.length-1)];
-    i++;
-    await sleep(wait*1000);
+    const wait=TIMING.POLL_SEQ[Math.min(i,TIMING.POLL_SEQ.length-1)];
+    i++;await sleep(wait*1000);
   }
-  throw new Error('Stop demandé');
+  throw new Error('Stop');
 }
 
-/* ---------- tests réseau & clé ---------- */
 async function testNetwork(){
-  updateBases();
-  $('netBadge').textContent = '🌐 réseau: test…';
-  $('netBadge').className = 'badge warn';
-  try{
-    const res = await fetchWithTimeout(`${API_BASE}/models`,{method:'GET'},10000);
-    $('netBadge').textContent = `🌐 réseau: OK (${res.status})`;
-    $('netBadge').className = 'badge ok';
-    log(`Réseau OK: ${API_BASE}/models → ${res.status}`, 'ok');
-  }catch(e){
-    $('netBadge').textContent = '🌐 réseau: KO';
-    $('netBadge').className = 'badge err';
-    log(`Réseau KO: ${e.message}`, 'err');
-  }
+  updateBases();$('netBadge').textContent='🌐 test…';$('netBadge').className='badge warn';
+  try{const res=await fetchWithTimeout(`${API_BASE}/models`,{method:'GET'},10000);$('netBadge').textContent=`🌐 OK (${res.status})`;$('netBadge').className='badge ok';log(`Réseau OK: ${res.status}`,'ok');}
+  catch(e){$('netBadge').textContent='🌐 KO';$('netBadge').className='badge err';log(`Réseau KO: ${e.message}`,'err');}
 }
 async function testKey(){
-  updateBases();
-  const key = ($('apiKeys').value.split(/\n+/)[0]||'').trim();
-  if(!key){ $('keyResult').textContent = 'Colle une clé d\'abord.'; $('keyResult').className='hint err'; return; }
-  $('keyResult').textContent = 'Test en cours…'; $('keyResult').className='hint';
+  updateBases();const key=($('apiKeys').value.split(/\n+/)[0]||'').trim();
+  if(!key){$('keyResult').textContent='Colle une clé.';$('keyResult').className='hint err';return;}
+  $('keyResult').textContent='Test…';$('keyResult').className='hint';
   try{
-    const res = await fetchWithTimeout(`${API_BASE}/models`,{method:'GET',headers:{'Authorization':`Bearer ${key}`}},15000);
-    const txt = await res.text();
-    if(res.ok){
-      let n=0; try{ const j=JSON.parse(txt); n=(j.data||[]).length; }catch(e){}
-      $('keyResult').textContent = `✅ Clé valide — ${n} modèle(s) visibles.`;
-      $('keyResult').className = 'hint ok';
-      log(`Clé valide (${res.status}), ${n} modèles`, 'ok');
-    } else if(res.status===401||res.status===403){
-      $('keyResult').textContent = `❌ Clé refusée (${res.status}). Vérifie qu'elle correspond au domaine.`;
-      $('keyResult').className = 'hint err';
-      log(`Clé refusée ${res.status}`, 'err');
-    } else {
-      $('keyResult').textContent = `⚠️ Réponse ${res.status}: ${txt.slice(0,120)}`;
-      $('keyResult').className = 'hint';
-      log(`Test clé ${res.status}`, 'warn');
-    }
-  }catch(e){
-    $('keyResult').textContent = `❌ ${e.message}`;
-    $('keyResult').className = 'hint err';
-    log(`Test clé KO: ${e.message}`, 'err');
-  }
+    const res=await fetchWithTimeout(`${API_BASE}/models`,{method:'GET',headers:{'Authorization':`Bearer ${key}`}},15000);
+    const txt=await res.text();
+    if(res.ok){let n=0;try{const j=JSON.parse(txt);n=(j.data||[]).length;}catch(e){} $('keyResult').textContent=`✅ Clé valide — ${n} modèles.`;$('keyResult').className='hint ok';log(`Clé valide (${n} modèles)`,'ok');}
+    else{$('keyResult').textContent=`❌ ${res.status}`;$('keyResult').className='hint err';}
+  }catch(e){$('keyResult').textContent=`❌ ${e.message}`;$('keyResult').className='hint err';}
 }
 
-/* ============================================================
-   PIPELINE
-   ============================================================ */
 async function run(){
-  if(!initKeys()) return;
-  stopFlag = false;
-  $('go').disabled = true;
-  const topic = $('topic').value.trim();
-  const styleRef = $('styleRef').value.trim();
-  const nScenes = +$('nScenes').value;
-  const format = $('format').value;
-  const refFile = $('refImg').files[0];
+  if(!initKeys())return;stopFlag=false;$('go').disabled=true;
+  const topic=$('topic').value.trim(),styleRef=$('styleRef').value.trim(),nScenes=+$('nScenes').value,format=$('format').value,refFile=$('refImg').files[0];
   try{
-    setPhase(0); setProg(5);
-    let styleSummary = styleRef;
-    if(refFile){
-      setStatus('Analyse de la photo…');
-      const dataUrl = await fileToDataUrl(refFile);
-      const v = await callVision(dataUrl);
-      styleSummary = [styleRef, v.style_summary, v.medium, v.light, v.texture, v.mood].filter(Boolean).join(', ');
-      log('Style: '+styleSummary);
-    }
-    if(!styleSummary) styleSummary = 'film de gangsters années 70, pellicule 35mm, grain, contraste fort, lumière jaune sale, ombres dures';
+    setPhase(0);setProg(5);let styleSummary=styleRef;
+    if(refFile){setStatus('Analyse photo…');const du=await fileToDataUrl(refFile);const v=await callVision(du);styleSummary=[styleRef,v.style_summary].filter(Boolean).join(', ');}
+    if(!styleSummary)styleSummary='film de gangsters années 70, pellicule 35mm, grain, contraste fort, ombres dures';
 
-    setPhase(1); setProg(15); setStatus('Scénario…');
-    const sys = `Tu es Martin Scorsese. Film de gangsters court. Style: ${styleSummary}. Format: ${format}. JSON strict: {"title":"","logline":"","scenes":[{"n":1,"shot":"","action":"","dialogue":"","speaker":"","camera":""}]}. ${nScenes} scènes, action 25 mots max, dialogue 20 mots max, caméra (dolly, travell, champ-contrechamp, insert, close-up).`;
-    const scenRaw = await callText(`Sujet: ${topic}`, sys);
-    const scen = repairJson(scenRaw);
-    log(`Scénario: "${scen.title}" — ${scen.scenes?.length||0} scènes`, 'ok');
-    scenes = (scen.scenes||[]).slice(0,nScenes);
-    renderScenes();
+    setPhase(1);setProg(15);setStatus('Scénario…');
+    const sys=`Tu es Scorsese. JSON strict: {"title":"","scenes":[{"n":1,"shot":"","action":"","dialogue":"","speaker":"","camera":""}]}. ${nScenes} scènes, style ${styleSummary}.`;
+    const scen=repairJson(await callText(`Sujet: ${topic}`,sys));
+    log(`Scénario: "${scen.title}"`,'ok');scenes=(scen.scenes||[]).slice(0,nScenes);renderScenes();
 
-    setPhase(2); setProg(25); setStatus('Images…');
+    setPhase(2);setProg(25);setStatus('Images…');
     for(let i=0;i<scenes.length;i+=TIMING.IMAGE_PARALLEL){
-      if(stopFlag) throw new Error('Stop');
-      const batch = scenes.slice(i,i+TIMING.IMAGE_PARALLEL);
-      await Promise.all(batch.map(async (s)=>{
-        const p = `Cinematic film still, ${styleSummary}, shot: ${s.shot}, action: ${s.action}, camera: ${s.camera}, 35mm, grain, high contrast, no text, no watermark.`;
-        try{ s.image = await callImage(p); }catch(e){ log(`Image s${s.n}: ${e.message}`,'err'); }
+      if(stopFlag)throw new Error('Stop');
+      const batch=scenes.slice(i,i+TIMING.IMAGE_PARALLEL);
+      await Promise.all(batch.map(async s=>{
+        const p=`Cinematic still, ${styleSummary}, shot: ${s.shot}, action: ${s.action}, camera: ${s.camera}, 35mm, grain, no text.`;
+        try{s.image=await callImage(p);}catch(e){log(`Img s${s.n}: ${e.message}`,'err');}
       }));
-      setProg(25 + Math.round((i+batch.length)/scenes.length*25));
-      await sleep(TIMING.IMAGE_INTERVAL);
+      setProg(25+Math.round((i+batch.length)/scenes.length*25));await sleep(TIMING.IMAGE_INTERVAL);
     }
-    log(`${scenes.filter(s=>s.image).length}/${scenes.length} images OK`, 'ok');
+    log(`${scenes.filter(s=>s.image).length}/${scenes.length} images`,'ok');
 
-    setPhase(3); setProg(50); setStatus('Vidéos…');
+    setPhase(3);setProg(50);setStatus('Vidéos…');
     for(let i=0;i<scenes.length;i++){
-      if(stopFlag) throw new Error('Stop');
-      const s = scenes[i];
-      if(!s.image){ log(`s${s.n}: pas d'image, skip`, 'warn'); continue; }
-      const vprompt = `Scorsese gangster film, ${styleSummary}. Shot: ${s.shot}. Action: ${s.action}. Camera: ${s.camera}. Dialogue (${s.speaker||'VO'}): "${s.dialogue||''}". Sound: footsteps, breathing, paper, wind, no music. 24fps, 10s, ${format}.`;
+      if(stopFlag)throw new Error('Stop');
+      const s=scenes[i];if(!s.image)continue;
+      const vp=`Scorsese gangster, ${styleSummary}. Shot: ${s.shot}. Action: ${s.action}. Camera: ${s.camera}. Dialogue (${s.speaker||'VO'}): "${s.dialogue||''}". Sound: footsteps, wind, no music. 24fps, 10s, ${format}.`;
       try{
-        const vid = await callVideo({image:s.image,prompt:vprompt,num_frames:241,frame_rate:24});
-        log(`Vidéo s${s.n} créée: ${vid}`);
-        s.video = await pollVideo(vid);
-        log(`Vidéo s${s.n} prête`, 'ok');
-      }catch(e){ log(`Vidéo s${s.n}: ${e.message}`, 'err'); }
-      setProg(50 + Math.round((i+1)/scenes.length*35));
+        s.video=await callVideoWithFallback({image:s.image,prompt:vp,num_frames:241,frame_rate:24});
+        log(`Vidéo s${s.n} prête`,'ok');
+      }catch(e){log(`Vidéo s${s.n}: ${e.message}`,'err');}
+      setProg(50+Math.round((i+1)/scenes.length*35));
     }
 
-    setPhase(4); setProg(90); setStatus('Montage…');
-    renderScenes();
-    log('Film prêt. Lance le player.', 'ok');
-    setProg(100); setStatus('Terminé.');
-  }catch(e){
-    log('ERREUR: '+e.message, 'err'); setStatus('Erreur: '+e.message);
-  }finally{ $('go').disabled = false; }
+    setPhase(4);setProg(100);renderScenes();log('Film prêt.','ok');setStatus('Terminé.');
+  }catch(e){log('ERREUR: '+e.message,'err');setStatus('Erreur: '+e.message);}
+  finally{$('go').disabled=false;}
 }
 
 function renderScenes(){
-  const box = $('scenesBox'); box.innerHTML = '';
-  if(!scenes.length){ box.innerHTML = '<div class="empty">Aucune scène générée pour l\'instant.</div>'; return; }
+  const box=$('scenesBox');box.innerHTML='';
+  if(!scenes.length){box.innerHTML='<div class="hint">Aucune scène.</div>';return;}
   scenes.forEach(s=>{
-    const d = document.createElement('div'); d.className='scene';
-    d.innerHTML = `<h4>Scène ${s.n} — ${s.shot||''}</h4>
-      <p><b>Action:</b> ${s.action||''}</p>
-      <p><b>Dialogue (${s.speaker||'VO'}):</b> "${s.dialogue||''}"</p>
-      <p><b>Caméra:</b> ${s.camera||''}</p>
-      ${s.image?`<p class="url">IMG: ${s.image}</p>`:''}
-      ${s.video?`<p class="url">VID: ${s.video}</p>`:''}`;
+    const d=document.createElement('div');d.className='scene';
+    d.innerHTML=`<h4>Scène ${s.n} — ${s.shot||''}</h4><p><b>Action:</b> ${s.action||''}</p><p><b>Dialogue:</b> "${s.dialogue||''}"</p><p><b>Caméra:</b> ${s.camera||''}</p>${s.image?`<p style="color:#7ab7ff;font-size:10px;word-break:break-all">IMG: ${s.image}</p>`:''}${s.video?`<p style="color:#7ab7ff;font-size:10px;word-break:break-all">VID: ${s.video}</p>`:''}`;
     box.appendChild(d);
   });
 }
 
-function play(){
-  if(!scenes.length){ log('Génère d\'abord un film.', 'warn'); return; }
-  playerIdx = 0; renderPlayer();
-  playerTimer = setInterval(()=>{ playerIdx++; if(playerIdx>=scenes.length){ stopPlayer(); return; } renderPlayer(); }, 10000);
-}
-function pause(){ if(playerTimer){ clearInterval(playerTimer); playerTimer=null; } }
-function stopPlayer(){ pause(); playerIdx=0; }
+function play(){if(!scenes.length)return;playerIdx=0;renderPlayer();playerTimer=setInterval(()=>{playerIdx++;if(playerIdx>=scenes.length){stopPlayer();return;}renderPlayer();},10000);}
+function pause(){if(playerTimer){clearInterval(playerTimer);playerTimer=null;}}
+function stopPlayer(){pause();playerIdx=0;}
 function renderPlayer(){
-  const s = scenes[playerIdx]; if(!s) return;
-  $('speaker').textContent = s.speaker || 'VOIX OFF';
-  $('subs').textContent = s.dialogue || '';
-  const cv = $('cv'); const ctx = cv.getContext('2d');
-  ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height);
-  if(s.video){
-    const v = document.createElement('video');
-    v.src = s.video; v.autoplay = true; v.muted = true; v.loop = true;
-    v.onloadeddata = ()=>{ ctx.drawImage(v,0,0,cv.width,cv.height); };
-    const draw = ()=>{ if(!v.paused){ ctx.drawImage(v,0,0,cv.width,cv.height); } requestAnimationFrame(draw); };
-    v.play().then(draw).catch(()=>{});
-  } else if(s.image){
-    const img = new Image(); img.crossOrigin='anonymous';
-    img.onload = ()=>{ ctx.drawImage(img,0,0,cv.width,cv.height); };
-    img.src = s.image;
-  }
-  ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(0,cv.height-80,cv.width,80);
-  ctx.fillStyle='#e6b34d'; ctx.font='bold 16px monospace';
-  ctx.fillText(`${s.speaker||'VO'} — scène ${s.n}`, 20, cv.height-50);
-  ctx.fillStyle='#fff'; ctx.font='14px monospace';
-  ctx.fillText((s.dialogue||'').slice(0,90), 20, cv.height-24);
-  if(s.dialogue && window.speechSynthesis){
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(s.dialogue);
-    u.lang='fr-FR'; u.rate=0.95;
-    speechSynthesis.speak(u);
-  }
+  const s=scenes[playerIdx];if(!s)return;
+  $('speaker').textContent=s.speaker||'VOIX OFF';$('subs').textContent=s.dialogue||'';
+  const cv=$('cv'),ctx=cv.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  if(s.video){const v=document.createElement('video');v.src=s.video;v.autoplay=true;v.muted=true;v.loop=true;v.onloadeddata=()=>{ctx.drawImage(v,0,0,cv.width,cv.height);};const draw=()=>{if(!v.paused)ctx.drawImage(v,0,0,cv.width,cv.height);requestAnimationFrame(draw);};v.play().then(draw).catch(()=>{});}
+  else if(s.image){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>ctx.drawImage(img,0,0,cv.width,cv.height);img.src=s.image;}
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,cv.height-80,cv.width,80);
+  ctx.fillStyle='#e6b34d';ctx.font='bold 16px monospace';ctx.fillText(`${s.speaker||'VO'} — scène ${s.n}`,20,cv.height-50);
+  ctx.fillStyle='#fff';ctx.font='14px monospace';ctx.fillText((s.dialogue||'').slice(0,90),20,cv.height-24);
+  if(s.dialogue&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s.dialogue);u.lang='fr-FR';u.rate=.95;speechSynthesis.speak(u);}
 }
-
-function fileToDataUrl(file){
-  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
-}
-function exportJson(){
-  const blob = new Blob([JSON.stringify({title:'film',scenes},null,2)],{type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'film-'+Date.now()+'.json'; a.click();
-}
-
-/* ---------- init ---------- */
-document.querySelectorAll('.tab').forEach(t=>{
-  t.onclick = ()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));
-    t.classList.add('act');
-    ['log','tech','scenes'].forEach(n=>{ $('tab-'+n).style.display = (n===t.dataset.t)?'block':'none'; });
-  };
-});
-$('domain').onchange = ()=>{
-  const c = $('domain').value==='custom';
-  $('customDomain').style.display = c?'block':'none';
-  updateBases();
-};
-$('customDomain').oninput = updateBases;
-$('testKey').onclick = testKey;
-$('checkNet').onclick = testNetwork;
-$('go').onclick = run;
-$('stop').onclick = ()=>{ stopFlag = true; pause(); setStatus('Stop demandé.'); };
-$('save').onclick = exportJson;
-$('play').onclick = play;
-$('pause').onclick = pause;
-updateBases();
-renderScenes();
-log('Scorsese Studio prêt. Choisis le domaine, colle tes clés, teste le réseau, puis Génère.');
-</script>
-</body>
-</html>
+function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+function exportJson(){const blob=new Blob([JSON.stringify({scenes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObject
