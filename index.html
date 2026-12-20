@@ -371,4 +371,13 @@ function renderPlayer(){
   if(s.dialogue&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s.dialogue);u.lang='fr-FR';u.rate=.95;speechSynthesis.speak(u);}
 }
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
-function exportJson(){const blob=new Blob([JSON.stringify({scenes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObject
+function exportJson(){const blob=new Blob([JSON.stringify({scenes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='film.json';a.click();}
+
+document.querySelectorAll('.tab').forEach(t=>{t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));t.classList.add('act');['log','tech','scenes'].forEach(n=>{$('tab-'+n).style.display=(n===t.dataset.t)?'block':'none';});};});
+$('testKey').onclick=testKey;$('checkNet').onclick=testNetwork;$('go').onclick=run;
+$('stop').onclick=()=>{stopFlag=true;pause();setStatus('Stop.');};$('save').onclick=exportJson;
+$('play').onclick=play;$('pause').onclick=pause;updateBases();renderScenes();
+log('Studio prêt (fallback vidéo activé).');
+</script>
+</body>
+</html>
